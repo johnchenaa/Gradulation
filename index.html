@@ -95,25 +95,52 @@
         </div>
     </section>
 
-    <section class="event section" id="event">
-        <div class="section-container">
-            <div class="section-header reveal"><div class="section-label">Acara</div><h2 class="section-title">Save The Date</h2><div class="section-line"></div></div>
-            <div class="event-cards">
-                <div class="event-card reveal">
-                    <div class="event-icon"><i class="fas fa-church"></i></div><h3>Upacara Wisuda</h3>
-                    <div class="event-info"><i class="fas fa-calendar"></i><span>Sabtu, 9 Mei 2026</span></div>
-                    <div class="event-info"><i class="fas fa-clock"></i><span>09:00 - 11:00 WITA</span></div>
-                    <div class="event-info"><i class="fas fa-map-marker-alt"></i><span>SMKS Wira Harapan<br>Jl. Raya Padang Luwih, Dalung</span></div>
+   <section class="event section" id="event">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <div class="section-label">Acara</div>
+            <h2 class="section-title">Save The Date</h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="event-cards">
+            <!-- Event 1: Upacara Wisuda -->
+            <div class="event-card reveal">
+                <div class="event-icon"><i class="fas fa-church"></i></div>
+                <h3>Upacara Wisuda</h3>
+                <div class="event-info"><i class="fas fa-calendar"></i><span>Sabtu, 9 Mei 2026</span></div>
+                <div class="event-info"><i class="fas fa-clock"></i><span>09:00 - 11:00 WITA</span></div>
+                <div class="event-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>SMKS Wira Harapan<br>Jl. Raya Padang Luwih, Dalung</span>
                 </div>
-                <div class="event-card reveal">
-                    <div class="event-icon"><i class="fas fa-glass-cheers"></i></div><h3>Perayaan Graduasi</h3>
-                    <div class="event-info"><i class="fas fa-calendar"></i><span>Sabtu, 9 Mei 2026</span></div>
-                    <div class="event-info"><i class="fas fa-clock"></i><span>11:00 - Selesai WITA</span></div>
-                    <div class="event-info"><i class="fas fa-map-marker-alt"></i><span>SMKS Wira Harapan<br>Jl. Raya Padang Luwih, Dalung</span></div>
+                <!-- Tombol Lihat Lokasi -->
+                <a href="https://www.google.com/maps/search/?api=1&query=SMKS+Wira+Harapan,+Jalan+Raya+Padang+Luwih,+Dalung,+Bali" 
+                   target="_blank" 
+                   class="event-map-btn">
+                    <i class="fas fa-location-arrow"></i> Lihat Lokasi
+                </a>
+            </div>
+
+            <!-- Event 2: Perayaan Graduasi -->
+            <div class="event-card reveal">
+                <div class="event-icon"><i class="fas fa-glass-cheers"></i></div>
+                <h3>Perayaan Graduasi</h3>
+                <div class="event-info"><i class="fas fa-calendar"></i><span>Sabtu, 9 Mei 2026</span></div>
+                <div class="event-info"><i class="fas fa-clock"></i><span>11:00 - Selesai WITA</span></div>
+                <div class="event-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>SMKS Wira Harapan<br>Jl. Raya Padang Luwih, Dalung</span>
                 </div>
+                <!-- Tombol Lihat Lokasi -->
+                <a href="https://www.google.com/maps/search/?api=1&query=SMKS+Wira+Harapan,+Jalan+Raya+Padang+Luwih,+Dalung,+Bali" 
+                   target="_blank" 
+                   class="event-map-btn">
+                    <i class="fas fa-location-arrow"></i> Lihat Lokasi
+                </a>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
     <section class="message section" id="message">
         <div class="section-container">
@@ -257,64 +284,146 @@
     }
     updateCountdown(); setInterval(updateCountdown, 1000);
 
-    // ========== RSVP: FIRESTORE REAL-TIME ==========
-    const form = document.getElementById('rsvpForm');
-    const rsvpBox = document.getElementById('rsvpMessages');
+   // ========== RSVP: FIRESTORE + PAGINATION ==========
+const form = document.getElementById('rsvpForm');
+const rsvpBox = document.getElementById('rsvpMessages');
+let allRSVPs = []; // Simpan semua data
+let currentPage = 1;
+const itemsPerPage = 5;
 
-    // Tampilkan RSVP dari cloud
-    const q = query(collection(db, "rsvps"), orderBy("createdAt", "desc"));
-    onSnapshot(q, (snapshot) => {
-        if (!rsvpBox) return;
-        rsvpBox.innerHTML = "";
-        if (snapshot.empty) {
-            rsvpBox.innerHTML = '<div class="rsvp-empty">Belum ada pesan. Jadilah yang pertama! 💌</div>';
-            return;
-        }
-        snapshot.forEach((doc) => {
-            const r = doc.data();
-            const status = r.attendance === "hadir" ? "✅ Hadir" : r.attendance === "tidak" ? "❌ Tidak" : "🤔 Mungkin";
-            const time = r.createdAt?.toDate 
-                ? new Date(r.createdAt.toDate()).toLocaleString("id-ID") 
-                : "Baru saja";
-            rsvpBox.innerHTML += `
-                <div class="rsvp-card">
-                    <div class="rsvp-header">
-                        <h4 class="rsvp-name">${escapeHtml(r.name)}</h4>
-                        <span class="rsvp-status ${r.attendance}">${status} • ${r.guests || 1} orang</span>
-                    </div>
-                    <p class="rsvp-msg">"${escapeHtml(r.message || 'Tanpa pesan')}"</p>
-                    <div class="rsvp-date"><i class="far fa-clock"></i> ${time}</div>
-                </div>`;
-        });
-    });
-
-    // Kirim RSVP ke cloud
-    function handleRSVP(e) {
-        e.preventDefault();
-        const f = new FormData(e.target);
-        const btn = e.target.querySelector('button[type="submit"]');
-        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...'; }
-        
-        addDoc(collection(db, "rsvps"), {
-            name: f.get("name")?.trim() || "",
-            attendance: f.get("attendance"),
-            guests: f.get("guests"),
-            message: f.get("message")?.trim() || "",
-            createdAt: serverTimestamp()
-        })
-        .then(() => {
-            alert("Terima kasih! Pesan kamu sudah terkirim 🎉");
-            e.target.reset();
-        })
-        .catch(err => {
-            console.error(err);
-            alert("Gagal mengirim: " + err.message);
-        })
-        .finally(() => {
-            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Kirim RSVP'; }
-        });
+// Render pagination controls
+function renderPagination(totalItems) {
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
+    const pagination = document.createElement('div');
+    pagination.className = 'rsvp-pagination';
+    pagination.id = 'rsvpPagination';
+    
+    // Tombol Prev
+    const prevBtn = document.createElement('button');
+    prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderRSVPs(); } };
+    pagination.appendChild(prevBtn);
+    
+    // Page numbers (maks 5 tombol)
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, startPage + 4);
+    
+    for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = document.createElement('button');
+        pageBtn.textContent = i;
+        pageBtn.className = i === currentPage ? 'active' : '';
+        pageBtn.onclick = () => { currentPage = i; renderRSVPs(); };
+        pagination.appendChild(pageBtn);
     }
-    if (form) form.addEventListener('submit', handleRSVP);
+    
+    // Info halaman
+    if (totalPages > 1) {
+        const info = document.createElement('span');
+        info.className = 'rsvp-page-info';
+        info.textContent = `${currentPage} / ${totalPages}`;
+        pagination.appendChild(info);
+    }
+    
+    // Tombol Next
+    const nextBtn = document.createElement('button');
+    nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+    nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+    nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; renderRSVPs(); } };
+    pagination.appendChild(nextBtn);
+    
+    return pagination;
+}
+
+// Render RSVP dengan pagination
+function renderRSVPs() {
+    if (!rsvpBox) return;
+    
+    // Hapus pagination lama
+    const oldPagination = document.getElementById('rsvpPagination');
+    if (oldPagination) oldPagination.remove();
+    
+    // Reset ke halaman 1 jika data kosong
+    if (allRSVPs.length === 0) {
+        rsvpBox.innerHTML = '<div class="rsvp-empty">Belum ada pesan. Jadilah yang pertama! 💌</div>';
+        return;
+    }
+    
+    // Hitung slice data untuk halaman ini
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const pageData = allRSVPs.slice(startIndex, endIndex);
+    
+    // Render kartu RSVP
+    rsvpBox.innerHTML = pageData.map(r => {
+        const status = r.attendance === "hadir" ? "✅ Hadir" : r.attendance === "tidak" ? "❌ Tidak" : "🤔 Mungkin";
+        const time = r.createdAt?.toDate 
+            ? new Date(r.createdAt.toDate()).toLocaleString("id-ID") 
+            : "Baru saja";
+        return `
+            <div class="rsvp-card">
+                <div class="rsvp-header">
+                    <h4 class="rsvp-name">${escapeHtml(r.name)}</h4>
+                    <span class="rsvp-status ${r.attendance}">${status} • ${r.guests || 1} orang</span>
+                </div>
+                <p class="rsvp-msg">"${escapeHtml(r.message || 'Tanpa pesan')}"</p>
+                <div class="rsvp-date"><i class="far fa-clock"></i> ${time}</div>
+            </div>`;
+    }).join('');
+    
+    // Tambah pagination controls
+    const pagination = renderPagination(allRSVPs.length);
+    rsvpBox.parentNode.appendChild(pagination);
+}
+
+// Listener real-time dari Firebase
+const q = query(collection(db, "rsvps"), orderBy("createdAt", "desc"));
+onSnapshot(q, (snapshot) => {
+    allRSVPs = [];
+    snapshot.forEach((doc) => {
+        allRSVPs.push({ id: doc.id, ...doc.data() });
+    });
+    
+    // Reset ke halaman 1 kalau data berubah
+    if (currentPage > Math.ceil(allRSVPs.length / itemsPerPage)) {
+        currentPage = 1;
+    }
+    renderRSVPs();
+});
+
+// Kirim RSVP ke cloud
+async function handleRSVP(e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalBtnText = btn?.innerHTML;
+    
+    try {
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...'; }
+        const name = (f.get("name") || "").toString().trim();
+        if (!name) throw new Error("Nama wajib diisi");
+
+        await addDoc(collection(db, "rsvps"), {
+            name: name,
+            attendance: f.get("attendance"),
+            guests: f.get("guests") || "1",
+            message: (f.get("message") || "").toString().trim(),
+            createdAt: serverTimestamp()
+        });
+        alert("Terima kasih! Pesan kamu sudah terkirim 🎉");
+        e.target.reset();
+    } catch (error) {
+        console.error("❌ Error:", error);
+        let msg = "Gagal mengirim RSVP.";
+        if (error.code === "permission-denied") msg = "⚠️ Izin ditolak. Cek Firestore Rules!";
+        else if (error.code === "unavailable") msg = "🌐 Koneksi error. Cek internet.";
+        else if (error.message) msg += " (" + error.message + ")";
+        alert(msg);
+    } finally {
+        if (btn && originalBtnText) { btn.disabled = false; btn.innerHTML = originalBtnText; }
+    }
+}
+if (form) form.addEventListener('submit', handleRSVP);
 
     // Hapus RSVP hanya dari localStorage (jika masih ada sisa)
     function clearRSVPs() {
